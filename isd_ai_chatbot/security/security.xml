@@ -36,7 +36,7 @@
         <field name="category_id" ref="module_category_ai_chatbot"/>
         <field name="implied_ids" eval="[(4, ref('group_manager'))]"/>
         <field name="users" eval="[(4, ref('base.user_root')), (4, ref('base.user_admin'))]"/>
-        <field name="comment">Settings, API keys, Zalo and Facebook credentials, webhook logs.</field>
+        <field name="comment">Settings and API keys.</field>
     </record>
 
     <!-- Rebuild the access page of the user form, so the roles show as the

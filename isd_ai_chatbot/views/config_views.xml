@@ -143,48 +143,6 @@
                             </div>
                         </page>
 
-                        <page string="Zalo" name="zalo" groups="isd_ai_chatbot.group_admin">
-                            <group>
-                                <group>
-                                    <field name="zalo_enabled"/>
-                                    <field name="webhook_url_zalo" widget="CopyClipboardChar" readonly="1"/>
-                                    <field name="zalo_app_id"/>
-                                    <field name="zalo_secret_key" password="True"/>
-                                    <field name="zalo_webhook_secret" password="True"/>
-                                </group>
-                                <group>
-                                    <field name="zalo_access_token" password="True"/>
-                                    <field name="zalo_refresh_token" password="True"/>
-                                </group>
-                            </group>
-                            <div class="text-muted">
-                                Paste the webhook URL into the Zalo OA developer page and subscribe to
-                                "user_send_text". The tokens refresh themselves when Zalo reports them expired.
-                                Fill in the OA secret key so that only calls signed by Zalo are answered.
-                            </div>
-                        </page>
-
-                        <page string="Facebook" name="facebook" groups="isd_ai_chatbot.group_admin">
-                            <group>
-                                <group>
-                                    <field name="facebook_enabled"/>
-                                    <field name="webhook_url_facebook" widget="CopyClipboardChar" readonly="1"/>
-                                    <field name="facebook_verify_token"/>
-                                    <field name="facebook_page_id"/>
-                                </group>
-                                <group>
-                                    <field name="facebook_page_access_token" password="True"/>
-                                    <field name="facebook_app_id"/>
-                                    <field name="facebook_app_secret" password="True"/>
-                                </group>
-                            </group>
-                            <div class="text-muted">
-                                In the Meta app, set the callback URL to the webhook URL and the verify token to
-                                the same value as here, then subscribe the page to "messages". Every call is
-                                checked against the app secret.
-                            </div>
-                        </page>
-
                         <page string="API" name="api" groups="isd_ai_chatbot.group_admin">
                             <group>
                                 <field name="api_key" password="True" readonly="1"/>

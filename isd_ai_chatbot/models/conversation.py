@@ -13,7 +13,7 @@ class IsdAiChatbotConversation(models.Model):
     _rec_name = 'display_label'
 
     session_id = fields.Char(required=True, index=True,
-                             help='Website: a random id kept by the browser. Zalo/Facebook: the channel user id.')
+                             help='Website: a random id kept by the browser. Omnichat: omnichat:<conversation id>.')
     source_id = fields.Many2one('isd.ai.chatbot.source', string='Source', ondelete='restrict')
     lang = fields.Selection([('vi', 'Vietnamese'), ('en', 'English')], default='vi')
     status = fields.Selection([('active', 'Active'), ('closed', 'Closed')], default='active', index=True)
@@ -129,4 +129,4 @@ class IsdAiChatbotMessage(models.Model):
     qa_id = fields.Many2one('isd.ai.chatbot.qa', string='Q&A Used', ondelete='set null')
     citation_count = fields.Integer(string='Documents Cited')
     external_message_id = fields.Char(index=True, copy=False,
-                                      help='Channel message id (Facebook mid), used to ignore redeliveries')
+                                      help='The id of the message on the channel it came from')

@@ -101,27 +101,6 @@ class IsdAiChatbotConfig(models.Model):
     hide_analyze_button = fields.Boolean(string='Hide "Analyze"')
     hide_crm_button = fields.Boolean(string='Hide "Save to CRM"')
 
-    # Zalo OA
-    zalo_enabled = fields.Boolean(string='Zalo Enabled')
-    zalo_app_id = fields.Char(string='Zalo App ID', groups='isd_ai_chatbot.group_admin')
-    zalo_secret_key = fields.Char(string='Zalo App Secret Key', groups='isd_ai_chatbot.group_admin')
-    zalo_access_token = fields.Text(string='Zalo Access Token', groups='isd_ai_chatbot.group_admin')
-    zalo_refresh_token = fields.Text(string='Zalo Refresh Token', groups='isd_ai_chatbot.group_admin')
-    zalo_webhook_secret = fields.Char(
-        string='Zalo OA Secret Key (webhook)', groups='isd_ai_chatbot.group_admin',
-        help='From the OA webhook settings. When set, events without a valid X-ZEvent-Signature are refused.')
-
-    # Facebook Messenger
-    facebook_enabled = fields.Boolean(string='Facebook Enabled')
-    facebook_page_id = fields.Char(string='Page ID', groups='isd_ai_chatbot.group_admin')
-    facebook_page_access_token = fields.Char(string='Page Access Token', groups='isd_ai_chatbot.group_admin')
-    facebook_app_id = fields.Char(string='App ID', groups='isd_ai_chatbot.group_admin')
-    facebook_app_secret = fields.Char(string='App Secret', groups='isd_ai_chatbot.group_admin')
-    facebook_verify_token = fields.Char(string='Verify Token', groups='isd_ai_chatbot.group_admin')
-
-    webhook_url_zalo = fields.Char(string='Zalo Webhook URL', compute='_compute_webhook_urls')
-    webhook_url_facebook = fields.Char(string='Facebook Webhook URL', compute='_compute_webhook_urls')
-
     # REST API
     api_key = fields.Char(string='API Key', groups='isd_ai_chatbot.group_admin', copy=False,
                           help='Required by the REST API to read, change or delete leads. Creating one needs no key.')
@@ -143,12 +122,6 @@ class IsdAiChatbotConfig(models.Model):
         base = self.env['ir.config_parameter'].sudo().get_param('web.base.url', '')
         for rec in self:
             rec.embed_code = '<script src="%s/isd_ai_chatbot/widget.js" defer></script>' % base
-
-    def _compute_webhook_urls(self):
-        base = self.env['ir.config_parameter'].sudo().get_param('web.base.url', '')
-        for rec in self:
-            rec.webhook_url_zalo = '%s/isd_ai_chatbot/webhook?merchant=zalo' % base
-            rec.webhook_url_facebook = '%s/isd_ai_chatbot/webhook?merchant=facebook' % base
 
     # ------------------------------------------------------------ text access
     def _text(self, field, lang):

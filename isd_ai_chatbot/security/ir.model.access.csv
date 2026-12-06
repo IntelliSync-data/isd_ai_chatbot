@@ -12,5 +12,4 @@ access_conversation_user,conversation user,model_isd_ai_chatbot_conversation,gro
 access_conversation_manager,conversation manager,model_isd_ai_chatbot_conversation,group_manager,1,1,0,1
 access_message_user,message user,model_isd_ai_chatbot_message,group_user,1,0,0,0
 access_message_manager,message manager,model_isd_ai_chatbot_message,group_manager,1,0,0,1
-access_webhook_log_admin,webhook log admin,model_isd_ai_chatbot_webhook_log,group_admin,1,0,0,1
 access_assign_wizard_user,assign wizard user,model_isd_ai_chatbot_lead_assign_wizard,group_user,1,1,1,1

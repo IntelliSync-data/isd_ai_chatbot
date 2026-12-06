@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""One conversation turn: the same for the website widget, Zalo and Messenger.
+"""One conversation turn: the same for the website widget and Omnichat's channels.
 
 The lead flow keeps its state on the conversation record. chatbot_ai_rag kept
 it in the browser and worked it out again each turn by searching the history
@@ -31,6 +31,8 @@ T = {
             "Mình sẽ ghi nhận và chuyển cho đội ngũ hỗ trợ liên hệ lại. Bạn cho mình xin:\n"
             "* **Họ tên**, **số điện thoại** và **email**\n"
             "* **Thời gian mong muốn được liên hệ** (nếu có)"),
+        'handoff_live': ("Dạ được ạ! Bạn điền **họ tên** và **số điện thoại** hoặc **email** vào khung bên trên, "
+                         "nhân viên sẽ vào chat với bạn ngay."),
         'bad_phone': ("Dạ số điện thoại vừa nhập có vẻ chưa đủ số ạ. Bạn kiểm tra giúp mình và gửi lại "
                       "**số điện thoại hợp lệ (8–15 chữ số)** hoặc **email** nhé!"),
         'done': ("Dạ cảm ơn **{name}**! ✅ Mình đã ghi nhận đầy đủ thông tin:\n"
@@ -54,6 +56,8 @@ T = {
             "I'll pass your details to our team so they can reach you. Please share:\n"
             "* Your **full name**, **phone number** and **email**\n"
             "* Your **preferred time to be contacted** (if any)"),
+        'handoff_live': ("Certainly! Fill in your **name** and **phone number** or **email** in the form above, "
+                         "and a member of our team will join this chat right away."),
         'bad_phone': ("The phone number looks incomplete. Could you check it and send a valid "
                       "**phone number (8–15 digits)** or your **email**?"),
         'done': ("Thank you, **{name}**! ✅ I've recorded your details:\n"
@@ -80,14 +84,18 @@ class ChatEngine:
         self.config = env['isd.ai.chatbot.config'].sudo().get_config()
 
     # ------------------------------------------------------------------ entry
-    def reply(self, conversation, text, lang_hint='', external_message_id=False):
-        """Answer one message and record both sides. Returns a dict for the caller."""
+    def reply(self, conversation, text, lang_hint='', external_message_id=False, live_available=False):
+        """Answer one message and record both sides. Returns a dict for the caller.
+
+        live_available: a person can take the chat now (Omnichat, during live chat
+        hours), so asking for one leads to them rather than to a call back."""
         lang = detect_language(text, lang_hint or conversation.lang)
         if conversation.lang != lang:
             conversation.lang = lang
         conversation._log_message('user', text, external_message_id=external_message_id)
 
-        result = self._lead_flow(conversation, text, lang) or self._answer(conversation, text, lang)
+        result = self._lead_flow(conversation, text, lang, live_available) or \
+            self._answer(conversation, text, lang)
         result.setdefault('lang', lang)
         conversation._log_message(
             'bot', result['reply'], provider=result.get('provider'),
@@ -95,11 +103,12 @@ class ChatEngine:
         return result
 
     # -------------------------------------------------------------- lead flow
-    def _lead_flow(self, conv, text, lang):
+    def _lead_flow(self, conv, text, lang, live_available=False):
         t = T[lang]
         if is_handoff_request(text):
             conv.lead_state = 'collecting'
-            return {'reply': t['handoff'], 'provider': 'lead', 'show_lead_form': True}
+            return {'reply': t['handoff_live' if live_available else 'handoff'], 'provider': 'lead',
+                    'show_lead_form': True}
 
         phone, email = find_phone(text), find_email(text)
         collecting = conv.lead_state == 'collecting'

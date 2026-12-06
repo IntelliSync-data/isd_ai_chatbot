@@ -26,6 +26,4 @@
               action="action_config" groups="isd_ai_chatbot.group_admin"/>
     <menuitem id="menu_sources" name="Lead Sources" parent="menu_configuration" sequence="20"
               action="action_source" groups="isd_ai_chatbot.group_admin"/>
-    <menuitem id="menu_webhook_logs" name="Webhook Logs" parent="menu_configuration" sequence="30"
-              action="action_webhook_log" groups="isd_ai_chatbot.group_admin"/>
 </odoo>

@@ -159,11 +159,6 @@ msgid "AI Chatbot Settings"
 msgstr "Cài đặt AI Chatbot"
 
 #. module: isd_ai_chatbot
-#: model:ir.model,name:isd_ai_chatbot.model_isd_ai_chatbot_webhook_log
-msgid "AI Chatbot Webhook Log"
-msgstr "Nhật ký webhook AI Chatbot"
-
-#. module: isd_ai_chatbot
 #: model:mail.template,name:isd_ai_chatbot.mail_template_booking_agent
 msgid "AI Chatbot: meeting booked (salesperson)"
 msgstr "AI Chatbot: đã đặt lịch họp (nhân viên)"
@@ -177,11 +172,6 @@ msgstr "AI Chatbot: xác nhận lịch họp (khách hàng)"
 #: model:ir.actions.server,name:isd_ai_chatbot.cron_refresh_websites_ir_actions_server
 msgid "AI Chatbot: read knowledge web pages again"
 msgstr "AI Chatbot: đọc lại các trang web trong kho tri thức"
-
-#. module: isd_ai_chatbot
-#: model:ir.actions.server,name:isd_ai_chatbot.cron_webhook_cleanup_ir_actions_server
-msgid "AI Chatbot: remove webhook logs older than 30 days"
-msgstr "AI Chatbot: xoá nhật ký webhook cũ hơn 30 ngày"
 
 #. module: isd_ai_chatbot
 #: model_terms:ir.ui.view,arch_db:isd_ai_chatbot.view_config_form
@@ -301,16 +291,6 @@ msgid "Answer (VI)"
 msgstr "Câu trả lời (VI)"
 
 #. module: isd_ai_chatbot
-#: model:ir.model.fields,field_description:isd_ai_chatbot.field_isd_ai_chatbot_config__facebook_app_id
-msgid "App ID"
-msgstr "App ID"
-
-#. module: isd_ai_chatbot
-#: model:ir.model.fields,field_description:isd_ai_chatbot.field_isd_ai_chatbot_config__facebook_app_secret
-msgid "App Secret"
-msgstr "App Secret"
-
-#. module: isd_ai_chatbot
 #: model_terms:ir.ui.view,arch_db:isd_ai_chatbot.view_knowledge_form
 #: model_terms:ir.ui.view,arch_db:isd_ai_chatbot.view_knowledge_search
 #: model_terms:ir.ui.view,arch_db:isd_ai_chatbot.view_qa_form
@@ -365,17 +345,6 @@ msgstr "Trợ lý"
 #: model:ir.model.fields,field_description:isd_ai_chatbot.field_isd_ai_chatbot_lead__message_attachment_count
 msgid "Attachment Count"
 msgstr "Số tệp đính kèm"
-
-#. module: isd_ai_chatbot
-#: model:ir.model.fields,field_description:isd_ai_chatbot.field_isd_ai_chatbot_webhook_log__body
-#: model_terms:ir.ui.view,arch_db:isd_ai_chatbot.view_webhook_log_form
-msgid "Body"
-msgstr "Nội dung"
-
-#. module: isd_ai_chatbot
-#: model:ir.model.fields,field_description:isd_ai_chatbot.field_isd_ai_chatbot_webhook_log__body_pretty
-msgid "Body Pretty"
-msgstr "Nội dung (định dạng)"
 
 #. module: isd_ai_chatbot
 #: model:ir.model.fields.selection,name:isd_ai_chatbot.selection__isd_ai_chatbot_lead_assign_wizard__next_action__book
@@ -474,11 +443,6 @@ msgstr "Không tìm thấy website %(host)s."
 #: model_terms:ir.ui.view,arch_db:isd_ai_chatbot.view_knowledge_search
 msgid "Category"
 msgstr "Danh mục"
-
-#. module: isd_ai_chatbot
-#: model:ir.model.fields,help:isd_ai_chatbot.field_isd_ai_chatbot_message__external_message_id
-msgid "Channel message id (Facebook mid), used to ignore redeliveries"
-msgstr "Mã tin nhắn của kênh (Facebook mid), dùng để bỏ qua tin gửi lặp"
 
 #. module: isd_ai_chatbot
 #: model:ir.model.fields,field_description:isd_ai_chatbot.field_isd_ai_chatbot_knowledge__char_count
@@ -799,36 +763,14 @@ msgid "Entered by Hand"
 msgstr "Nhập tay"
 
 #. module: isd_ai_chatbot
-#: model:ir.model.fields.selection,name:isd_ai_chatbot.selection__isd_ai_chatbot_webhook_log__status__error
-msgid "Error"
-msgstr "Lỗi"
-
-#. module: isd_ai_chatbot
 #: model:ir.model.fields,field_description:isd_ai_chatbot.field_isd_ai_chatbot_message__external_message_id
 msgid "External Message"
 msgstr "Tin nhắn ngoài"
 
 #. module: isd_ai_chatbot
-#: model:ir.model.fields.selection,name:isd_ai_chatbot.selection__isd_ai_chatbot_webhook_log__merchant__facebook
-#: model_terms:ir.ui.view,arch_db:isd_ai_chatbot.view_config_form
-#: model_terms:ir.ui.view,arch_db:isd_ai_chatbot.view_webhook_log_search
-msgid "Facebook"
-msgstr "Facebook"
-
-#. module: isd_ai_chatbot
-#: model:ir.model.fields,field_description:isd_ai_chatbot.field_isd_ai_chatbot_config__facebook_enabled
-msgid "Facebook Enabled"
-msgstr "Bật Facebook"
-
-#. module: isd_ai_chatbot
 #: model:isd.ai.chatbot.source,name:isd_ai_chatbot.source_facebook
 msgid "Facebook Messenger"
 msgstr "Facebook Messenger"
-
-#. module: isd_ai_chatbot
-#: model:ir.model.fields,field_description:isd_ai_chatbot.field_isd_ai_chatbot_config__webhook_url_facebook
-msgid "Facebook Webhook URL"
-msgstr "URL webhook Facebook"
 
 #. module: isd_ai_chatbot
 #: model:ir.model.fields,field_description:isd_ai_chatbot.field_isd_ai_chatbot_knowledge__upload_file
@@ -861,21 +803,9 @@ msgid "Form of Address (VI)"
 msgstr "Cách xưng hô (VI)"
 
 #. module: isd_ai_chatbot
-#: model:ir.model.fields,field_description:isd_ai_chatbot.field_isd_ai_chatbot_webhook_log__source_ip
-msgid "From IP"
-msgstr "Từ IP"
-
-#. module: isd_ai_chatbot
 #: model_terms:ir.ui.view,arch_db:isd_ai_chatbot.view_knowledge_search
 msgid "From a Website"
 msgstr "Từ website"
-
-#. module: isd_ai_chatbot
-#: model:ir.model.fields,help:isd_ai_chatbot.field_isd_ai_chatbot_config__zalo_webhook_secret
-msgid ""
-"From the OA webhook settings. When set, events without a valid X-ZEvent-"
-"Signature are refused."
-msgstr "Lấy trong phần cài đặt webhook của OA. Khi đã nhập, sự kiện không có chữ ký X-ZEvent-Signature hợp lệ sẽ bị từ chối."
 
 #. module: isd_ai_chatbot
 #: model:ir.model.fields,field_description:isd_ai_chatbot.field_isd_ai_chatbot_config__gemini_api_key
@@ -928,12 +858,6 @@ msgstr "Có AI"
 #: model:ir.model.fields,field_description:isd_ai_chatbot.field_isd_ai_chatbot_lead__has_message
 msgid "Has Message"
 msgstr "Có tin nhắn"
-
-#. module: isd_ai_chatbot
-#: model:ir.model.fields,field_description:isd_ai_chatbot.field_isd_ai_chatbot_webhook_log__headers
-#: model_terms:ir.ui.view,arch_db:isd_ai_chatbot.view_webhook_log_form
-msgid "Headers"
-msgstr "Headers"
 
 #. module: isd_ai_chatbot
 #: model:ir.model.fields,field_description:isd_ai_chatbot.field_isd_ai_chatbot_config__hide_analyze_button
@@ -1000,23 +924,10 @@ msgid "If checked, some messages have a delivery error."
 msgstr "Nếu chọn, có tin nhắn bị lỗi gửi."
 
 #. module: isd_ai_chatbot
-#: model:ir.model.fields.selection,name:isd_ai_chatbot.selection__isd_ai_chatbot_webhook_log__status__ignored
-msgid "Ignored"
-msgstr "Bỏ qua"
-
-#. module: isd_ai_chatbot
 #: model:ir.model.fields.selection,name:isd_ai_chatbot.selection__isd_ai_chatbot_lead__state__crm
 #: model_terms:ir.ui.view,arch_db:isd_ai_chatbot.view_lead_search
 msgid "In CRM"
 msgstr "Đã vào CRM"
-
-#. module: isd_ai_chatbot
-#: model_terms:ir.ui.view,arch_db:isd_ai_chatbot.view_config_form
-msgid ""
-"In the Meta app, set the callback URL to the webhook URL and the verify token to\n"
-"                                the same value as here, then subscribe the page to \"messages\". Every call is\n"
-"                                checked against the app secret."
-msgstr "Trong app Meta, đặt callback URL là URL webhook và verify token giống ô ở đây, rồi đăng ký page nhận \"messages\". Mọi lời gọi đều được kiểm bằng app secret."
 
 #. module: isd_ai_chatbot
 #: model:ir.model.fields,field_description:isd_ai_chatbot.field_isd_ai_chatbot_lead__note
@@ -1217,11 +1128,6 @@ msgid "Meeting booked: {{ object.name }}"
 msgstr ""
 
 #. module: isd_ai_chatbot
-#: model:ir.model.fields,field_description:isd_ai_chatbot.field_isd_ai_chatbot_webhook_log__merchant
-msgid "Merchant"
-msgstr "Kênh"
-
-#. module: isd_ai_chatbot
 #: model_terms:ir.ui.view,arch_db:isd_ai_chatbot.view_conversation_search
 msgid "Message"
 msgstr "Tin nhắn"
@@ -1258,11 +1164,6 @@ msgstr "Icon Messenger"
 #: model:ir.model.fields,field_description:isd_ai_chatbot.field_isd_ai_chatbot_config__messenger_link
 msgid "Messenger Link"
 msgstr "Link Messenger"
-
-#. module: isd_ai_chatbot
-#: model:ir.model.fields,field_description:isd_ai_chatbot.field_isd_ai_chatbot_webhook_log__http_method
-msgid "Method"
-msgstr "Phương thức"
 
 #. module: isd_ai_chatbot
 #: model:ir.model.fields,field_description:isd_ai_chatbot.field_isd_ai_chatbot_lead__my_activity_date_deadline
@@ -1374,11 +1275,6 @@ msgid "Not Collecting"
 msgstr "Chưa thu"
 
 #. module: isd_ai_chatbot
-#: model:ir.model.fields,field_description:isd_ai_chatbot.field_isd_ai_chatbot_webhook_log__note
-msgid "Note"
-msgstr "Ghi chú"
-
-#. module: isd_ai_chatbot
 #: model:ir.model.fields,field_description:isd_ai_chatbot.field_isd_ai_chatbot_lead__message_needaction_counter
 msgid "Number of Actions"
 msgstr "Số việc cần làm"
@@ -1472,11 +1368,6 @@ msgid "OpenAI Model"
 msgstr "Model OpenAI"
 
 #. module: isd_ai_chatbot
-#: model:ir.model.fields.selection,name:isd_ai_chatbot.selection__isd_ai_chatbot_webhook_log__merchant__other
-msgid "Other"
-msgstr "Khác"
-
-#. module: isd_ai_chatbot
 #: model_terms:ir.ui.view,arch_db:isd_ai_chatbot.view_config_form
 msgid "Other sites"
 msgstr "Site khác"
@@ -1487,30 +1378,12 @@ msgid "Page"
 msgstr "Trang"
 
 #. module: isd_ai_chatbot
-#: model:ir.model.fields,field_description:isd_ai_chatbot.field_isd_ai_chatbot_config__facebook_page_access_token
-msgid "Page Access Token"
-msgstr "Page Access Token"
-
-#. module: isd_ai_chatbot
-#: model:ir.model.fields,field_description:isd_ai_chatbot.field_isd_ai_chatbot_config__facebook_page_id
-msgid "Page ID"
-msgstr "Page ID"
-
-#. module: isd_ai_chatbot
 #: model_terms:ir.ui.view,arch_db:isd_ai_chatbot.view_knowledge_form
 msgid ""
 "Paste a page link in Source URL and press \"Read the Page\" to copy its text here.\n"
 "                        Uploading a .docx fills the content below and keeps its headings. Start each section with\n"
 "                        \"## \" on its own line: answers quote the section they came from."
 msgstr "Dán link trang vào ô URL nguồn rồi bấm \"Đọc trang\" để chép nội dung vào đây. Tải file .docx lên cũng điền nội dung bên dưới và giữ nguyên các tiêu đề. Bắt đầu mỗi mục bằng \"## \" ở dòng riêng: câu trả lời sẽ trích đúng mục."
-
-#. module: isd_ai_chatbot
-#: model_terms:ir.ui.view,arch_db:isd_ai_chatbot.view_config_form
-msgid ""
-"Paste the webhook URL into the Zalo OA developer page and subscribe to\n"
-"                                \"user_send_text\". The tokens refresh themselves when Zalo reports them expired.\n"
-"                                Fill in the OA secret key so that only calls signed by Zalo are answered."
-msgstr "Dán URL webhook vào trang developer của Zalo OA và đăng ký sự kiện \"user_send_text\". Token tự làm mới khi Zalo báo hết hạn. Nhập OA secret key để chỉ trả lời các lời gọi do Zalo ký."
 
 #. module: isd_ai_chatbot
 #: model:ir.model.fields,field_description:isd_ai_chatbot.field_isd_ai_chatbot_lead__phone
@@ -1553,16 +1426,6 @@ msgstr "Giá, hotline, giờ mở cửa, chính sách đổi trả: những gì 
 #: model:ir.model.fields,field_description:isd_ai_chatbot.field_isd_ai_chatbot_config__primary_color
 msgid "Primary Color"
 msgstr "Màu chính"
-
-#. module: isd_ai_chatbot
-#: model_terms:ir.ui.view,arch_db:isd_ai_chatbot.view_webhook_log_search
-msgid "Problems"
-msgstr "Có vấn đề"
-
-#. module: isd_ai_chatbot
-#: model:ir.model.fields.selection,name:isd_ai_chatbot.selection__isd_ai_chatbot_webhook_log__status__processed
-msgid "Processed"
-msgstr "Đã xử lý"
 
 #. module: isd_ai_chatbot
 #: model_terms:ir.ui.view,arch_db:isd_ai_chatbot.view_config_form
@@ -1629,21 +1492,9 @@ msgid "Read the page again every day. This replaces Content each time."
 msgstr "Đọc lại trang mỗi ngày. Mỗi lần đọc sẽ thay toàn bộ Nội dung."
 
 #. module: isd_ai_chatbot
-#: model:ir.model.fields.selection,name:isd_ai_chatbot.selection__isd_ai_chatbot_webhook_log__status__received
-#: model_terms:ir.ui.view,arch_db:isd_ai_chatbot.view_webhook_log_form
-#: model_terms:ir.ui.view,arch_db:isd_ai_chatbot.view_webhook_log_list
-msgid "Received"
-msgstr "Đã nhận"
-
-#. module: isd_ai_chatbot
 #: model:ir.model.fields,field_description:isd_ai_chatbot.field_isd_ai_chatbot_knowledge__auto_refresh
 msgid "Refresh Daily"
 msgstr "Tự cập nhật hằng ngày"
-
-#. module: isd_ai_chatbot
-#: model:ir.model.fields.selection,name:isd_ai_chatbot.selection__isd_ai_chatbot_webhook_log__status__rejected
-msgid "Rejected"
-msgstr "Bị từ chối"
 
 #. module: isd_ai_chatbot
 #: model_terms:ir.ui.view,arch_db:isd_ai_chatbot.view_lead_form
@@ -1730,8 +1581,8 @@ msgstr "Cài đặt"
 
 #. module: isd_ai_chatbot
 #: model:res.groups,comment:isd_ai_chatbot.group_admin
-msgid "Settings, API keys, Zalo and Facebook credentials, webhook logs."
-msgstr "Cài đặt, API key, thông tin Zalo và Facebook, nhật ký webhook."
+msgid "Settings and API keys."
+msgstr "Thiết lập và API key."
 
 #. module: isd_ai_chatbot
 #: model:ir.model.fields,field_description:isd_ai_chatbot.field_isd_ai_chatbot_config__website_ids
@@ -1858,6 +1709,11 @@ msgstr "Bong bóng bung ra thành một cột nút. Nút chỉ hiện khi có n�
 #: code:addons/isd_ai_chatbot/models/config.py:0
 msgid "The chatbot settings cannot be deleted."
 msgstr "Không thể xoá cài đặt chatbot."
+
+#. module: isd_ai_chatbot
+#: model:ir.model.fields,help:isd_ai_chatbot.field_isd_ai_chatbot_message__external_message_id
+msgid "The id of the message on the channel it came from"
+msgstr "Mã tin nhắn trên kênh gửi đến"
 
 #. module: isd_ai_chatbot
 #. odoo-python
@@ -2055,28 +1911,11 @@ msgid "User Agent"
 msgstr "User Agent"
 
 #. module: isd_ai_chatbot
-#: model:ir.model.fields,field_description:isd_ai_chatbot.field_isd_ai_chatbot_config__facebook_verify_token
-msgid "Verify Token"
-msgstr "Verify Token"
-
-#. module: isd_ai_chatbot
 #: model:ir.model.fields.selection,name:isd_ai_chatbot.selection__isd_ai_chatbot_conversation__lang__vi
 #: model:ir.model.fields.selection,name:isd_ai_chatbot.selection__isd_ai_chatbot_lead__lang__vi
 #: model_terms:ir.ui.view,arch_db:isd_ai_chatbot.view_config_form
 msgid "Vietnamese"
 msgstr "Tiếng Việt"
-
-#. module: isd_ai_chatbot
-#: model_terms:ir.ui.view,arch_db:isd_ai_chatbot.view_webhook_log_form
-msgid "Webhook Log"
-msgstr "Nhật ký webhook"
-
-#. module: isd_ai_chatbot
-#: model:ir.actions.act_window,name:isd_ai_chatbot.action_webhook_log
-#: model:ir.ui.menu,name:isd_ai_chatbot.menu_webhook_logs
-#: model_terms:ir.ui.view,arch_db:isd_ai_chatbot.view_webhook_log_list
-msgid "Webhook Logs"
-msgstr "Nhật ký webhook"
 
 #. module: isd_ai_chatbot
 #: model:ir.model,name:isd_ai_chatbot.model_website
@@ -2102,9 +1941,9 @@ msgstr "Lịch sử trao đổi trên website"
 #. module: isd_ai_chatbot
 #: model:ir.model.fields,help:isd_ai_chatbot.field_isd_ai_chatbot_conversation__session_id
 msgid ""
-"Website: a random id kept by the browser. Zalo/Facebook: the channel user "
-"id."
-msgstr "Website: mã ngẫu nhiên trình duyệt giữ. Zalo/Facebook: mã người dùng của kênh."
+"Website: a random id kept by the browser. Omnichat: omnichat:<conversation "
+"id>."
+msgstr "Website: mã ngẫu nhiên trình duyệt giữ. Omnichat: omnichat:<mã cuộc trò chuyện>."
 
 #. module: isd_ai_chatbot
 #: model:ir.model.fields,field_description:isd_ai_chatbot.field_isd_ai_chatbot_config__welcome_message_en
@@ -2191,29 +2030,9 @@ msgid "Zalo"
 msgstr "Zalo"
 
 #. module: isd_ai_chatbot
-#: model:ir.model.fields,field_description:isd_ai_chatbot.field_isd_ai_chatbot_config__zalo_access_token
-msgid "Zalo Access Token"
-msgstr "Zalo Access Token"
-
-#. module: isd_ai_chatbot
-#: model:ir.model.fields,field_description:isd_ai_chatbot.field_isd_ai_chatbot_config__zalo_app_id
-msgid "Zalo App ID"
-msgstr "Zalo App ID"
-
-#. module: isd_ai_chatbot
-#: model:ir.model.fields,field_description:isd_ai_chatbot.field_isd_ai_chatbot_config__zalo_secret_key
-msgid "Zalo App Secret Key"
-msgstr "Zalo App Secret Key"
-
-#. module: isd_ai_chatbot
 #: model:ir.model.fields,field_description:isd_ai_chatbot.field_isd_ai_chatbot_config__color_zalo
 msgid "Zalo Button Color"
 msgstr "Màu nút Zalo"
-
-#. module: isd_ai_chatbot
-#: model:ir.model.fields,field_description:isd_ai_chatbot.field_isd_ai_chatbot_config__zalo_enabled
-msgid "Zalo Enabled"
-msgstr "Bật Zalo"
 
 #. module: isd_ai_chatbot
 #: model:ir.model.fields,field_description:isd_ai_chatbot.field_isd_ai_chatbot_config__icon_zalo
@@ -2224,21 +2043,6 @@ msgstr "Icon Zalo"
 #: model:ir.model.fields,field_description:isd_ai_chatbot.field_isd_ai_chatbot_config__zalo_link
 msgid "Zalo Link"
 msgstr "Link Zalo"
-
-#. module: isd_ai_chatbot
-#: model:ir.model.fields,field_description:isd_ai_chatbot.field_isd_ai_chatbot_config__zalo_webhook_secret
-msgid "Zalo OA Secret Key (webhook)"
-msgstr "Zalo OA Secret Key (webhook)"
-
-#. module: isd_ai_chatbot
-#: model:ir.model.fields,field_description:isd_ai_chatbot.field_isd_ai_chatbot_config__zalo_refresh_token
-msgid "Zalo Refresh Token"
-msgstr "Zalo Refresh Token"
-
-#. module: isd_ai_chatbot
-#: model:ir.model.fields,field_description:isd_ai_chatbot.field_isd_ai_chatbot_config__webhook_url_zalo
-msgid "Zalo Webhook URL"
-msgstr "URL webhook Zalo"
 
 #. module: isd_ai_chatbot
 #: model_terms:ir.ui.view,arch_db:isd_ai_chatbot.view_qa_form

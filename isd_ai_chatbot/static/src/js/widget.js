@@ -35,6 +35,9 @@
       needContact: "Vui lòng nhập họ tên và số điện thoại hoặc email.",
       thanks: "✅ Cảm ơn **{name}**! Chúng tôi đã nhận thông tin và sẽ liên hệ lại sớm nhất.",
       error: "Xin lỗi, kết nối đang gián đoạn. Bạn bấm **Nói chuyện với người thật** bên dưới nhé!",
+      formTitleLive: "Nhập thông tin để chat với nhân viên", submitLive: "Bắt đầu chat",
+      liveThanks: "✅ Cảm ơn **{name}**! Nhân viên sẽ vào chat với bạn trong giây lát.",
+      liveOn: "Bạn đang chat với nhân viên",
       chat: "Chat", call: "Gọi điện", zalo: "Zalo", messenger: "Messenger", source: "Nguồn",
     },
     en: {
@@ -47,6 +50,9 @@
       needContact: "Please enter your name and a phone number or email.",
       thanks: "✅ Thank you, **{name}**! We have your details and will be in touch shortly.",
       error: "Sorry, the connection dropped. Tap **Talk to a person** below.",
+      formTitleLive: "Your details, to chat with our team", submitLive: "Start chatting",
+      liveThanks: "✅ Thank you, **{name}**! A member of our team will join this chat in a moment.",
+      liveOn: "You are chatting with our team",
       chat: "Chat", call: "Call", zalo: "Zalo", messenger: "Messenger", source: "Source",
     },
   };
@@ -84,6 +90,9 @@
   // server sends is ever inserted as raw HTML.
   function format(str) {
     return esc(str)
+      .replace(/https?:\/\/[^\s<]+/g, function (url) {
+        return '<a href="' + url + '" target="_blank" rel="noopener">' + url + "</a>";
+      })
       .replace(/^(?:\*|-|•)\s+(.*)$/gm, "• $1")
       .replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>")
       .replace(/\[(\d+)\]/g, '<button type="button" class="isdc-cite" data-cite="$1">[$1]</button>')
@@ -121,8 +130,11 @@
 
   function mount(cfg) {
     var lang = detectLang();
+    var hadSession = !!store(SID_KEY);
     var sid = store(SID_KEY) || newSessionId();
     store(SID_KEY, sid);
+    // Live chat (Omnichat): a person answers instead of AI, and their answers are fetched
+    var live = false, lastId = 0, busy = false, timer = null, formLive = false;
     var buttons = cfg.buttons || {};
     var colors = cfg.colors || {};
     var icons = cfg.icons || {};
@@ -226,18 +238,64 @@
       $(".isdc-close").title = t("close");
       input.placeholder = t("placeholder");
       $(".isdc-send").textContent = t("send");
-      $(".isdc-disc-text").textContent = t("disclaimer") + " · ";
+      $(".isdc-disc-text").textContent = live ? t("liveOn") : t("disclaimer") + " · ";
       $(".isdc-handoff").textContent = t("handoff");
-      $(".isdc-form-title").textContent = t("formTitle");
+      $(".isdc-form-title").textContent = t(formLive ? "formTitleLive" : "formTitle");
       $(".isdc-f-name").placeholder = t("name");
       $(".isdc-f-phone").placeholder = t("phone");
       $(".isdc-f-email").placeholder = t("email");
       $(".isdc-f-topic").placeholder = t("topic");
       $(".isdc-f-when-label").textContent = t("when");
-      $(".isdc-f-submit").textContent = t("submit");
+      $(".isdc-f-submit").textContent = t(formLive ? "submitLive" : "submit");
       var greeting = (cfg.greeting || {})[lang] || "";
       callout.innerHTML = greeting ? "<strong>" + esc(cfg.botTitle || "") + "</strong><span>" + esc(greeting) + "</span>" : "";
       callout.style.display = greeting && !isOpen && !store("isd_ai_chatbot_callout_seen") ? "block" : "none";
+    }
+
+    function setLive(on) {
+      live = !!on;
+      $(".isdc-footer").className = live ? "isdc-footer isdc-live-on" : "isdc-footer";
+      $(".isdc-disc-text").textContent = live ? t("liveOn") : t("disclaimer") + " · ";
+    }
+
+    function schedule() {
+      clearTimeout(timer);
+      if (!cfg.liveChat || !isOpen) return;
+      timer = setTimeout(poll, live ? 4000 : 15000);
+    }
+
+    // Only an agent's answers come this way: the customer's own messages and AI's
+    // answers are already on screen from the chat call
+    function poll() {
+      if (busy) { schedule(); return; }
+      post("/isd_ai_chatbot/api/history", { session_id: sid, after_id: lastId })
+        .then(function (data) {
+          if (!data.ok) return;
+          (data.messages || []).forEach(function (m) {
+            if (m.role === "agent" && m.id > lastId) addMessage("agent", m.text);
+          });
+          lastId = Math.max(lastId, data.lastId || 0);
+          setLive(data.live);
+        })
+        .catch(function () { /* try again on the next tick */ })
+        .then(schedule);
+    }
+
+    // After a page reload: the chat so far, instead of the welcome
+    function restore() {
+      if (!hadSession) return;
+      post("/isd_ai_chatbot/api/history", { session_id: sid, after_id: 0 })
+        .then(function (data) {
+          if (!data.ok) return;
+          lastId = Math.max(lastId, data.lastId || 0);
+          setLive(data.live);
+          if (!(data.messages || []).length) return;
+          msgs.innerHTML = "";
+          data.messages.forEach(function (m) {
+            addMessage(m.role === "user" ? "user" : (m.role === "agent" ? "agent" : "bot"), m.text);
+          });
+        })
+        .catch(function () { /* keep the welcome */ });
     }
 
     function addMessage(role, text) {
@@ -274,6 +332,7 @@
         store("isd_ai_chatbot_callout_seen", "1");
         setTimeout(function () { input.focus(); }, 50);
       }
+      schedule();
     }
 
     var expanded = false;
@@ -296,9 +355,12 @@
     $(".isdc-reset").onclick = function () {
       sid = newSessionId();
       store(SID_KEY, sid);
+      lastId = 0;
+      setLive(false);
       drawer.style.display = "none";
       form.style.display = "none";
       welcome();
+      schedule();
     };
     $(".isdc-lang").onclick = function () {
       lang = lang === "vi" ? "en" : "vi";
@@ -329,18 +391,35 @@
       if (sug) sug.parentNode.removeChild(sug);
       addMessage("user", q);
       input.value = "";
-      var pending = addMessage("bot", t("thinking"));
+      // With a person on the other side there is no "typing" from AI
+      var pending = live ? null : addMessage("bot", t("thinking"));
+      busy = true;
       post("/isd_ai_chatbot/api/chat", { message: q, session_id: sid, lang: lang, page_url: location.href })
         .then(function (data) {
           if (!data.ok) throw new Error(data.error || "error");
           if (data.sessionId) { sid = data.sessionId; store(SID_KEY, sid); }
+          if (data.live) {
+            if (pending) pending.parentNode.parentNode.removeChild(pending.parentNode);
+            pending = null;
+            if (!live) { setLive(true); schedule(); }
+            if (!data.reply) return;
+          }
+          if (!pending) pending = addMessage("bot", "");
           lastCitations = data.citations || [];
           pending.innerHTML = format(data.reply || t("error"));
-          if (data.showLeadForm && !data.leadCaptured) form.style.display = "flex";
+          if (data.showLeadForm && !data.leadCaptured) {
+            formLive = !!data.liveAvailable;
+            applyLang();
+            form.style.display = "flex";
+          }
           if (data.leadCaptured) form.style.display = "none";
           msgs.scrollTop = msgs.scrollHeight;
         })
-        .catch(function () { pending.innerHTML = format(t("error")); });
+        .catch(function () {
+          if (!pending) pending = addMessage("bot", "");
+          pending.innerHTML = format(t("error"));
+        })
+        .then(function () { busy = false; });
     }
 
     $(".isdc-input-row").onsubmit = function (e) { e.preventDefault(); send(input.value); };
@@ -359,12 +438,14 @@
         if (!data.ok) { formErr.textContent = data.error || t("needContact"); return; }
         form.reset();
         form.style.display = "none";
-        addMessage("bot", t("thanks").replace("{name}", name));
+        addMessage("bot", t(data.live ? "liveThanks" : "thanks").replace("{name}", name));
+        if (data.live) { setLive(true); schedule(); }
       }).catch(function () { formErr.textContent = t("error"); });
     };
 
     applyLang();
     welcome();
+    restore();
   }
 
   function start() {

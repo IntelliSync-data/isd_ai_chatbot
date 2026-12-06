@@ -10,7 +10,6 @@ from odoo import http
 from odoo.http import request
 from odoo.modules.module import get_module_path
 
-from ..services.channels import FacebookChannel, ZaloChannel
 from ..services.engine import ChatEngine
 from ..services.lead_extract import find_phone
 from ..services.text import clean_phone, valid_email, valid_session_id
@@ -58,6 +57,17 @@ def _body():
         return json.loads(request.httprequest.get_data() or b'{}')
     except ValueError:
         return {}
+
+
+def _omnichat():
+    """Omnichat's conversations, when it is installed: website chats then go to its inbox."""
+    if 'omnichat.conversation' not in request.env:
+        return None
+    return request.env['omnichat.conversation'].sudo()
+
+
+def _last_id(conv):
+    return max(conv.message_ids.ids, default=0)
 
 
 def _origin_allowed(config):
@@ -138,6 +148,9 @@ class IsdAiChatbotController(http.Controller):
                 'zalo': cfg.color_zalo, 'messenger': cfg.color_messenger,
             },
             'icons': {k: asset_url('icon_%s' % k) for k in ('toggle', 'chat', 'phone', 'zalo', 'messenger')},
+            # Website chats go to the Omnichat inbox, where a person can answer them
+            'liveChat': bool(_omnichat() is not None
+                             and request.env['omnichat.account'].sudo()._omni_website_account()),
         })
 
     # ----------------------------------------------------------------- chat
@@ -159,11 +172,25 @@ class IsdAiChatbotController(http.Controller):
             session_id, 'website', user_ip=_client_ip(),
             user_agent=(request.httprequest.user_agent.string or '')[:250],
             page_url=str(body.get('page_url') or '')[:500] or False)
+        omni = _omnichat()
+        if omni is not None and omni._website_inbound(conv, text):
+            # A person is answering this visitor in the Omnichat inbox: no AI
+            conv._log_message('user', text)
+            return _json({'ok': True, 'sessionId': session_id, 'reply': '', 'live': True,
+                          'lang': conv.lang or 'vi', 'lastId': _last_id(conv)})
+        live_available = bool(omni is not None and omni._website_live_available())
         try:
-            result = ChatEngine(request.env).reply(conv, text, lang_hint=str(body.get('lang') or ''))
+            result = ChatEngine(request.env).reply(conv, text, lang_hint=str(body.get('lang') or ''),
+                                                   live_available=live_available)
         except Exception:
             _logger.exception("isd_ai_chatbot: chat failed for session %s", session_id)
             return _json({'ok': False, 'error': 'The assistant is unavailable right now.'}, 500)
+        live = False
+        if omni is not None:
+            omni._website_ai_replied(conv, result['reply'])
+            if result.get('lead_captured') and live_available:
+                # Details typed in the chat rather than the form: the same hand-over
+                live = omni._website_lead(conv, conv.lead_id)
         return _json({
             'ok': True,
             'sessionId': session_id,
@@ -172,7 +199,40 @@ class IsdAiChatbotController(http.Controller):
             'citations': result.get('citations') or [],
             'showLeadForm': bool(result.get('show_lead_form')),
             'leadCaptured': bool(result.get('lead_captured')),
+            'liveAvailable': live_available,
+            'live': live,
             'provider': result.get('provider') or '',
+            'lastId': _last_id(conv),
+        })
+
+    @http.route('/isd_ai_chatbot/api/history', type='http', auth='public', methods=['POST', 'OPTIONS'],
+                csrf=False, cors='*')
+    def history(self, **kw):
+        """The chat so far, for a page reload; with after_id, only what came since (an agent's answers)."""
+        config = request.env['isd.ai.chatbot.config'].sudo().get_config()
+        if not _origin_allowed(config):
+            return _json({'ok': False, 'error': 'origin not allowed'}, 403)
+        if not _rate_ok('history', 60, 60):
+            return _json({'ok': False, 'error': 'Too many requests, please wait a moment.'}, 429)
+        body = _body()
+        session_id = valid_session_id(body.get('session_id'))
+        conv = session_id and request.env['isd.ai.chatbot.conversation'].sudo().search(
+            [('session_id', '=', session_id), ('status', '=', 'active')], order='id desc', limit=1)
+        if not conv:
+            return _json({'ok': True, 'messages': [], 'live': False, 'lastId': 0})
+        try:
+            after = int(body.get('after_id') or 0)
+        except (TypeError, ValueError):
+            after = 0
+        domain = [('conversation_id', '=', conv.id), ('id', '>', after)]
+        messages = request.env['isd.ai.chatbot.message'].sudo().search(domain, order='id desc', limit=60)
+        omni = _omnichat()
+        return _json({
+            'ok': True,
+            'messages': [{'id': m.id, 'role': m.role, 'text': m.content or ''} for m in reversed(messages)],
+            'live': bool(omni is not None and omni._website_is_live(conv)),
+            'lastId': _last_id(conv),
+            'lang': conv.lang or 'vi',
         })
 
     @http.route('/isd_ai_chatbot/api/lead', type='http', auth='public', methods=['POST', 'OPTIONS'],
@@ -212,92 +272,8 @@ class IsdAiChatbotController(http.Controller):
         if topic:
             conv._log_message('user', topic)
         lead = conv._upsert_lead()
-        return _json({'ok': True, 'sessionId': session_id, 'leadId': lead.id})
-
-    # ------------------------------------------------------------- webhooks
-    @http.route('/isd_ai_chatbot/webhook', type='http', auth='public', methods=['GET', 'POST'], csrf=False)
-    def webhook(self, **kw):
-        """One address for both channels, told apart by ?merchant=zalo|facebook.
-
-        Always answers 200 to a provider, so a failure on our side is
-        recorded in the webhook log rather than retried at us forever."""
-        req = request.httprequest
-        merchant = (req.args.get('merchant') or '').strip().lower()
-        raw = req.get_data() or b''
-        headers = {k: v for k, v in req.headers.items() if k.lower() not in ('authorization', 'cookie')}
-        log = request.env['isd.ai.chatbot.webhook.log'].sudo().create({
-            'merchant': merchant if merchant in ('zalo', 'facebook') else 'other',
-            'http_method': req.method,
-            'source_ip': _client_ip(),
-            'user_agent': (req.user_agent.string or '')[:250],
-            'headers': json.dumps(headers, indent=2)[:4000],
-            'body': raw.decode('utf-8', errors='replace')[:20000] or json.dumps(dict(req.args)),
-        })
-        config = request.env['isd.ai.chatbot.config'].sudo().get_config()
-        try:
-            payload = json.loads(raw) if raw else {}
-        except ValueError:
-            payload = {}
-        try:
-            if merchant == 'facebook':
-                return self._facebook(config, log, req, raw, payload)
-            if merchant == 'zalo':
-                return self._zalo(config, log, req, raw, payload)
-            log.write({'status': 'ignored', 'note': 'missing or unknown merchant'})
-        except Exception as e:
-            _logger.exception("isd_ai_chatbot: webhook %s failed", merchant)
-            log.write({'status': 'error', 'note': str(e)[:1000]})
-        return request.make_response('', status=200)
-
-    def _zalo(self, config, log, req, raw, payload):
-        channel = ZaloChannel(config)
-        if not config.zalo_enabled:
-            log.write({'status': 'ignored', 'note': 'Zalo is switched off in Settings'})
-            return request.make_response('', status=200)
-        if not channel.verify_signature(raw, req.headers, payload):
-            log.write({'status': 'rejected', 'note': 'bad X-ZEvent-Signature'})
-            return request.make_response('', status=200)
-        sender_id, text = channel.parse(payload)
-        if not (sender_id and text):
-            log.write({'status': 'ignored', 'note': 'not a customer text message (%s)' % payload.get('event_name')})
-            return request.make_response('', status=200)
-        conv = request.env['isd.ai.chatbot.conversation'].sudo()._get_or_create(
-            'zalo:%s' % sender_id, 'zalo', user_ip=_client_ip())
-        result = ChatEngine(request.env).reply(conv, text[:1000])
-        error = channel.send_text(sender_id, result['reply'])
-        log.write({'status': 'error' if error else 'processed', 'note': error or False})
-        return request.make_response('', status=200)
-
-    def _facebook(self, config, log, req, raw, payload):
-        channel = FacebookChannel(config)
-        if req.method == 'GET':
-            challenge = channel.verify_subscription(dict(req.args))
-            if challenge is None:
-                log.write({'status': 'rejected', 'note': 'subscription check failed'})
-                return request.make_response('', status=403)
-            log.write({'status': 'processed', 'note': 'subscription check passed'})
-            return request.make_response(challenge, status=200, headers=[('Content-Type', 'text/plain')])
-        if not config.facebook_enabled:
-            log.write({'status': 'ignored', 'note': 'Facebook is switched off in Settings'})
-            return request.make_response('', status=200)
-        if not channel.verify_signature(raw, req.headers.get('X-Hub-Signature-256', '')):
-            log.write({'status': 'rejected', 'note': 'bad X-Hub-Signature-256'})
-            return request.make_response('', status=200)
-
-        Message = request.env['isd.ai.chatbot.message'].sudo()
-        notes, handled = [], 0
-        for psid, text, mid in channel.iter_text_events(payload):
-            # Facebook redelivers when we answer slowly; answer each message once
-            if mid and Message.search_count([('external_message_id', '=', mid)]):
-                notes.append('duplicate %s' % mid)
-                continue
-            conv = request.env['isd.ai.chatbot.conversation'].sudo()._get_or_create(
-                'facebook:%s' % psid, 'facebook', user_ip=_client_ip())
-            result = ChatEngine(request.env).reply(conv, text[:1000], external_message_id=mid)
-            error = channel.send_text(psid, result['reply'])
-            if error:
-                notes.append('send to %s failed: %s' % (psid, error))
-            handled += 1
-        status = 'error' if any('failed' in n for n in notes) else ('processed' if handled else 'ignored')
-        log.write({'status': status, 'note': '; '.join(notes) or (False if handled else 'no text messages')})
-        return request.make_response('', status=200)
+        omni = _omnichat()
+        # During live chat hours a person takes the chat in the Omnichat inbox
+        live = bool(omni is not None and omni._website_lead(conv, lead))
+        return _json({'ok': True, 'sessionId': session_id, 'leadId': lead.id, 'live': live,
+                      'lastId': _last_id(conv)})
