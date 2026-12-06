@@ -21,19 +21,23 @@ jobs:
         key: ${{ secrets.BLOOMPOD_SSH_KEY }}
         script_stop: true
         script: |
-          # Clone if not exists, otherwise update
-          if [ ! -d ~/addons-system/isd_ai_chatbot ]; then
-            git clone git@github.com:IntelliSync-data/isd_ai_chatbot.git ~/addons-system/isd_ai_chatbot
-            cd ~/addons-system/isd_ai_chatbot && git checkout bloompod
+          # Repo layout: NOT a module at the root - one folder per module
+          #   isd_ai_chatbot/             -> deployed
+          #   isd_ai_chatbot_openeducat/  -> not deployed (BloomPod has no OpenEduCat)
+          # Clone : ~/addons-system/isd_ai_chatbot  (outside the addons path)
+          # Addons: ~/custom-addons/isd_ai_chatbot  (rsync of the module folder only)
+          REPO_DIR=~/addons-system/isd_ai_chatbot
+          if [ ! -d $REPO_DIR/.git ]; then
+            mkdir -p ~/addons-system
+            git clone --branch bloompod git@github.com:IntelliSync-data/isd_ai_chatbot.git $REPO_DIR
           else
-            cd ~/addons-system/isd_ai_chatbot
+            cd $REPO_DIR
             git fetch origin && git reset --hard origin/bloompod
           fi
 
-          # Only the chatbot itself: the OpenEduCat bridge is for sites that run OpenEduCat
           sudo mkdir -p ~/custom-addons/isd_ai_chatbot
-          sudo rsync -av --delete \
-            ~/addons-system/isd_ai_chatbot/isd_ai_chatbot/ ~/custom-addons/isd_ai_chatbot/
+          sudo rsync -a --delete --exclude='__pycache__' \
+            $REPO_DIR/isd_ai_chatbot/ ~/custom-addons/isd_ai_chatbot/
 
     - name: Update isd_ai_chatbot Module
       uses: appleboy/ssh-action@master
@@ -42,19 +46,21 @@ jobs:
         username: ${{ secrets.BLOOMPOD_USERNAME }}
         key: ${{ secrets.BLOOMPOD_SSH_KEY }}
         script: |
-          echo "Updating apps list..."
-          echo "env['ir.module.module'].update_list(); env.cr.commit()" | sudo -u ubuntu /odoo-venv/bin/python /odoo18/odoo-bin shell -c /odoo.conf -d ${{ secrets.BLOOMPOD_DB_NAME }} --no-http
-          if [ $? -ne 0 ]; then
-            echo "update_list() FAILED"
-            exit 1
-          fi
-
+          # -u FIRST: a new version may add columns; any other command that loads
+          # the registry before -u can fail on the missing column.
           # A module that is not installed yet is skipped by -u: install it once from Apps
           echo "Updating isd_ai_chatbot module..."
           sudo -u ubuntu /odoo-venv/bin/python /odoo18/odoo-bin -c /odoo.conf -d ${{ secrets.BLOOMPOD_DB_NAME }} -u isd_ai_chatbot --stop-after-init --no-http
           if [ $? -ne 0 ]; then
             echo "Module update FAILED, last lines of the Odoo log:"
             sudo tail -n 60 /var/log/odoo/odoo.log
+            exit 1
+          fi
+
+          echo "Updating apps list..."
+          echo "env['ir.module.module'].update_list(); env.cr.commit()" | sudo -u ubuntu /odoo-venv/bin/python /odoo18/odoo-bin shell -c /odoo.conf -d ${{ secrets.BLOOMPOD_DB_NAME }} --no-http
+          if [ $? -ne 0 ]; then
+            echo "update_list() FAILED"
             exit 1
           fi
 

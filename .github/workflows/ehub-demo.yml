@@ -21,22 +21,24 @@
           key: ${{ secrets.EHUB_SSH_KEY }}
           script_stop: true
           script: |
-            # Clone if not exists, otherwise update
-            if [ ! -d /opt/addons-system/isd_ai_chatbot ]; then
+            # Repo layout: NOT a module at the root - one folder per module, both deployed
+            #   isd_ai_chatbot/  isd_ai_chatbot_openeducat/
+            # Clone : /opt/addons-system/isd_ai_chatbot  (outside the addons path, owned by odoo)
+            # Addons: /opt/custom-addons/<module>        (rsync of each module folder)
+            REPO_DIR=/opt/addons-system/isd_ai_chatbot
+            if [ ! -d $REPO_DIR/.git ]; then
               sudo mkdir -p /opt/addons-system
               sudo chown odoo:odoo /opt/addons-system
-              sudo -u odoo git clone git@github-odoo:IntelliSync-data/isd_ai_chatbot.git /opt/addons-system/isd_ai_chatbot
-              cd /opt/addons-system/isd_ai_chatbot && sudo -u odoo git checkout ehub
+              sudo -u odoo git clone --branch ehub git@github-odoo:IntelliSync-data/isd_ai_chatbot.git $REPO_DIR
             else
-              # ubuntu only have permission to run git commands, so we need to use sudo -u odoo to run git commands as odoo user
-              sudo -u odoo bash -c "cd /opt/addons-system/isd_ai_chatbot && git fetch origin && git reset --hard origin/ehub" 
+              # git runs as odoo: the clone belongs to odoo
+              sudo -u odoo bash -c "cd $REPO_DIR && git fetch origin && git reset --hard origin/ehub"
             fi
 
-            # The repo holds two modules; each one goes into its own addons folder (including deletions)
             for mod in isd_ai_chatbot isd_ai_chatbot_openeducat; do
               sudo mkdir -p /opt/custom-addons/$mod
-              sudo rsync -av --delete \
-                /opt/addons-system/isd_ai_chatbot/$mod/ /opt/custom-addons/$mod/
+              sudo rsync -a --delete --exclude='__pycache__' \
+                $REPO_DIR/$mod/ /opt/custom-addons/$mod/
             done
 
       - name: Update isd_ai_chatbot Module
@@ -46,18 +48,21 @@
           username: ${{ secrets.EHUB_USERNAME }}
           key: ${{ secrets.EHUB_SSH_KEY }}
           script: |
-            echo "Updating apps list..."
-            echo "env['ir.module.module'].update_list(); env.cr.commit()" | sudo -u odoo /opt/odoo-venv/bin/python /opt/odoo18/odoo-bin shell -c /etc/odoo/odoo.conf -d ${{ secrets.EHUB_DB_NAME }} --no-http
-            if [ $? -ne 0 ]; then
-              echo "update_list() FAILED"
-              exit 1
-            fi
-
+            # -u FIRST: a new version may add columns; any other command that loads
+            # the registry before -u can fail on the missing column.
             # A module that is not installed yet is skipped by -u: install it once from Apps
             echo "Updating isd_ai_chatbot modules..."
             sudo -u odoo /opt/odoo-venv/bin/python /opt/odoo18/odoo-bin -c /etc/odoo/odoo.conf -d ${{ secrets.EHUB_DB_NAME }} -u isd_ai_chatbot,isd_ai_chatbot_openeducat --stop-after-init --no-http
             if [ $? -ne 0 ]; then
-              echo "Module update FAILED"
+              echo "Module update FAILED, last lines of the Odoo log:"
+              sudo tail -n 60 /var/log/odoo/odoo.log
+              exit 1
+            fi
+
+            echo "Updating apps list..."
+            echo "env['ir.module.module'].update_list(); env.cr.commit()" | sudo -u odoo /opt/odoo-venv/bin/python /opt/odoo18/odoo-bin shell -c /etc/odoo/odoo.conf -d ${{ secrets.EHUB_DB_NAME }} --no-http
+            if [ $? -ne 0 ]; then
+              echo "update_list() FAILED"
               exit 1
             fi
 

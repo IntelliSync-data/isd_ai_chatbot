@@ -21,27 +21,32 @@
           key: ${{ secrets.WORKPLACE_SSH_KEY }}
           script_stop: true
           script: |
-            # Clone if not exists, otherwise update
+            # Repo layout: NOT a module at the root - one folder per module, both deployed
+            #   isd_ai_chatbot/  isd_ai_chatbot_openeducat/
+            # Clone : /home/ubuntu/repos/isd_ai_chatbot   (outside the addons path, like isd_omnichat)
+            # Addons: /home/ubuntu/custom_addons/<module> (rsync of each module folder)
             REPO_URL=https://github.com/IntelliSync-data/isd_ai_chatbot.git
-            if [ ! -d /home/ubuntu/odoo18/addons/isd_ai_chatbot/.git ]; then
-              mkdir -p /home/ubuntu/odoo18/addons
-              git clone --branch workplace "$REPO_URL" /home/ubuntu/odoo18/addons/isd_ai_chatbot
+            REPO_DIR=/home/ubuntu/repos/isd_ai_chatbot
+            if [ ! -d $REPO_DIR/.git ]; then
+              mkdir -p /home/ubuntu/repos
+              git clone --branch workplace "$REPO_URL" $REPO_DIR
             else
-              # ubuntu only have permission to run git commands
-              sudo -u ubuntu bash -c "cd /home/ubuntu/odoo18/addons/isd_ai_chatbot && git remote set-url origin $REPO_URL && git fetch origin && git reset --hard origin/workplace"
+              sudo -u ubuntu bash -c "cd $REPO_DIR && git remote set-url origin $REPO_URL && git fetch origin && git reset --hard origin/workplace"
             fi
 
-
-            # Sync isd_ai_chatbot directory with rsync (including deletion) 
-            # Using loop to sync each module separately, dont sync the 
-            # whole isd_ai_chatbot directory like bloompod, kclick, vfo  
+            # The two excludes keep server-only override files (not in the repo) from being deleted
             for mod in isd_ai_chatbot isd_ai_chatbot_openeducat; do
               sudo mkdir -p /home/ubuntu/custom_addons/$mod
-              sudo rsync -av --delete \
+              sudo rsync -a --delete --exclude='__pycache__' \
                 --exclude='views/menu_items_override.xml.*' \
                 --exclude='__manifest__.py.*' \
-                /home/ubuntu/odoo18/addons/isd_ai_chatbot/$mod/ /home/ubuntu/custom_addons/$mod/
+                $REPO_DIR/$mod/ /home/ubuntu/custom_addons/$mod/
             done
+
+            # Old clone inside Odoo's own addons folder (the previous layout): no longer used
+            if [ -d /home/ubuntu/odoo18/addons/isd_ai_chatbot/.git ]; then
+              sudo rm -rf /home/ubuntu/odoo18/addons/isd_ai_chatbot
+            fi
 
       - name: Update isd_ai_chatbot Module
         uses: appleboy/ssh-action@master
@@ -50,17 +55,20 @@
           username: ${{ secrets.WORKPLACE_USERNAME }}
           key: ${{ secrets.WORKPLACE_SSH_KEY }}
           script: |
+            # -u FIRST: a new version may add columns; any other command that loads
+            # the registry before -u can fail on the missing column.
+            # A module that is not installed yet is skipped by -u: install it once from Apps
+            echo "Updating isd_ai_chatbot modules..."
+            sudo -u ubuntu /home/ubuntu/odoo-venv/bin/python /home/ubuntu/odoo18/odoo-bin -c /etc/odoo/odoo.conf -d ${{ secrets.WORKPLACE_DB_NAME }} -u isd_ai_chatbot,isd_ai_chatbot_openeducat --stop-after-init --no-http
+            if [ $? -ne 0 ]; then
+              echo "Module update FAILED"
+              exit 1
+            fi
+
             echo "Updating apps list..."
             echo "env['ir.module.module'].update_list(); env.cr.commit()" | sudo -u ubuntu /home/ubuntu/odoo-venv/bin/python /home/ubuntu/odoo18/odoo-bin shell -c /etc/odoo/odoo.conf -d ${{ secrets.WORKPLACE_DB_NAME }} --no-http
             if [ $? -ne 0 ]; then
               echo "update_list() FAILED"
-              exit 1
-            fi
-
-            echo "Updating isd_ai_chatbot module..."
-            sudo -u ubuntu /home/ubuntu/odoo-venv/bin/python /home/ubuntu/odoo18/odoo-bin -c /etc/odoo/odoo.conf -d ${{ secrets.WORKPLACE_DB_NAME }} -u isd_ai_chatbot,isd_ai_chatbot_openeducat --stop-after-init --no-http
-            if [ $? -ne 0 ]; then
-              echo "Module update FAILED"
               exit 1
             fi
 
