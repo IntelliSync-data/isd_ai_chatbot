@@ -74,7 +74,7 @@
                 <filter string="From a Website" name="website" domain="[('source_url', '!=', False)]"/>
                 <filter string="Could Not Be Read" name="fetch_failed" domain="[('fetch_error', '!=', False)]"/>
                 <filter string="Archived" name="inactive" domain="[('active', '=', False)]"/>
-                <group expand="0" string="Group By">
+                <group>
                     <filter string="Category" name="group_category" context="{'group_by': 'category'}"/>
                 </group>
             </search>

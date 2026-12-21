@@ -8,40 +8,42 @@
     <!-- Same ladder as isd_chatbot: a user works their own leads, an editor
          keeps the answers up to date, a manager does both for everyone, an
          admin also holds the keys -->
+    <record id="privilege_module_category_ai_chatbot" model="res.groups.privilege">
+        <field name="name">AI Chatbot</field>
+        <field name="category_id" ref="module_category_ai_chatbot"/>
+    </record>
+
     <record id="group_guest" model="res.groups">
         <field name="name">Guest</field>
-        <field name="category_id" ref="module_category_ai_chatbot"/>
+        <field name="privilege_id" ref="privilege_module_category_ai_chatbot"/>
         <field name="comment">No access to the chatbot. The base the other roles build on.</field>
     </record>
     <record id="group_user" model="res.groups">
         <field name="name">User</field>
-        <field name="category_id" ref="module_category_ai_chatbot"/>
+        <field name="privilege_id" ref="privilege_module_category_ai_chatbot"/>
         <field name="implied_ids" eval="[(4, ref('group_guest'))]"/>
         <field name="comment">Works the leads assigned to them, and reads their conversations.</field>
     </record>
     <record id="group_editor" model="res.groups">
         <field name="name">Editor</field>
-        <field name="category_id" ref="module_category_ai_chatbot"/>
+        <field name="privilege_id" ref="privilege_module_category_ai_chatbot"/>
         <field name="implied_ids" eval="[(4, ref('group_guest'))]"/>
         <field name="comment">Keeps the knowledge base and Q&amp;A up to date. Sees no leads.</field>
     </record>
     <record id="group_manager" model="res.groups">
         <field name="name">Manager</field>
-        <field name="category_id" ref="module_category_ai_chatbot"/>
+        <field name="privilege_id" ref="privilege_module_category_ai_chatbot"/>
         <field name="implied_ids" eval="[(4, ref('group_user')), (4, ref('group_editor'))]"/>
         <field name="comment">All leads and conversations, plus the knowledge base and Q&amp;A.</field>
     </record>
     <record id="group_admin" model="res.groups">
         <field name="name">Administrator</field>
-        <field name="category_id" ref="module_category_ai_chatbot"/>
+        <field name="privilege_id" ref="privilege_module_category_ai_chatbot"/>
         <field name="implied_ids" eval="[(4, ref('group_manager'))]"/>
-        <field name="users" eval="[(4, ref('base.user_root')), (4, ref('base.user_admin'))]"/>
+        <field name="user_ids" eval="[(4, ref('base.user_root')), (4, ref('base.user_admin'))]"/>
         <field name="comment">Settings and API keys.</field>
     </record>
 
-    <!-- Rebuild the access page of the user form, so the roles show as the
-         dropdown res_groups.py asks for (also on upgrade) -->
-    <function model="res.groups" name="_update_user_groups_view"/>
 
     <record id="rule_lead_user" model="ir.rule">
         <field name="name">Chatbot lead: own leads</field>

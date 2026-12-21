@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 {
     'name': 'AI Chatbot: OpenEduCat bridge (by ISD)',
-    'version': '18.0.1.0.0',
+    'version': '19.0.1.0.0',
     'category': 'ISD Modules',
     'summary': 'Invite a chatbot lead as a student, with a pre-filled survey',
     'description': """

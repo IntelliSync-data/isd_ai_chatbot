@@ -183,7 +183,7 @@
                         domain="[('create_date_local', '&gt;=', (context_today() - relativedelta(days=6) + relativedelta(weekday=6)).strftime('%Y-%m-%d'))]"/>
                 <filter string="This Month" name="this_month"
                         domain="[('create_date_local', '&gt;=', context_today().strftime('%Y-%m-01'))]"/>
-                <group expand="0" string="Group By">
+                <group>
                     <filter string="Status" name="group_state" context="{'group_by': 'state'}"/>
                     <filter string="Assigned To" name="group_user" context="{'group_by': 'assigned_user_id'}"/>
                     <filter string="Source" name="group_source" context="{'group_by': 'source_id'}"/>

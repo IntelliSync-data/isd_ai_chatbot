@@ -13,7 +13,10 @@ class IsdAiChatbotSource(models.Model):
     active = fields.Boolean(default=True)
     description = fields.Text()
 
-    _sql_constraints = [('code_unique', 'unique(code)', 'Each source code must be unique.')]
+    _code_unique = models.Constraint(
+        'unique(code)',
+        'Each source code must be unique.',
+    )
 
     def _by_code(self, code):
         return self.sudo().search([('code', '=', code)], limit=1)

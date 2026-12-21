@@ -67,7 +67,7 @@
                 <field name="message_ids" string="Message" filter_domain="[('message_ids.content', 'ilike', self)]"/>
                 <filter string="With a Lead" name="with_lead" domain="[('lead_id', '!=', False)]"/>
                 <filter string="Collecting Details" name="collecting" domain="[('lead_state', '=', 'collecting')]"/>
-                <group expand="0" string="Group By">
+                <group>
                     <filter string="Source" name="group_source" context="{'group_by': 'source_id'}"/>
                     <filter string="Day" name="group_day" context="{'group_by': 'last_message_at:day'}"/>
                 </group>

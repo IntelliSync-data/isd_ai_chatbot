@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 {
     'name': 'AI Chatbot (by ISD)',
-    'version': '18.0.1.3.0',
+    'version': '19.0.1.3.0',
     'category': 'ISD Modules',
     'summary': 'AI chatbot for your website that answers from your own documents and captures leads',
     'description': """

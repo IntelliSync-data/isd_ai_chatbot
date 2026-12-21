@@ -106,10 +106,10 @@ class IsdAiChatbotController(http.Controller):
         /web/image, which would need public read access to the settings
         record - and with it the API keys."""
         if field not in ASSET_FIELDS:
-            return request.not_found()
+            raise request.not_found()
         config = request.env['isd.ai.chatbot.config'].sudo().get_config()
         if not config[field]:
-            return request.not_found()
+            raise request.not_found()
         stream = request.env['ir.binary']._get_image_stream_from(config, field)
         response = stream.get_response()
         response.headers['Access-Control-Allow-Origin'] = '*'
